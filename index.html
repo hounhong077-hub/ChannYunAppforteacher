@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta name="theme-color" content="#031a3b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CYIS Attendance">
+  <meta name="application-name" content="CYIS Attendance">
+  <link rel="manifest" href="./manifest.json?v=11">
+  <link rel="icon" type="image/png" sizes="48x48" href="./favicon.png?v=11">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=11">
+  <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png?v=11">
+  <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png?v=11">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#031a3b">
+  <meta name="description" content="Chann Yun International School - School Management System">
+  <title>CYIS | School Management System</title>
+  <script>
+    // Returning users go straight to the dashboard; no repeated CYIS logo splash.
+    try {
+      if (localStorage.getItem('cyis_portal_dashboard_seen_v1') === '1') {
+        document.documentElement.classList.add('cyis-returning-user');
+      }
+    } catch (_) {}
+  </script>
+
+  <!-- Official CYIS logo supplied by the school -->
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #031a3b;
+      --cyan: #35d7ff;
+      --white: #f5fbff;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--navy); }
+
+    /* Existing Apps Script application remains the actual login/backend. */
+    #cyis-app {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(.975);
+      transition: opacity .8s ease, transform .85s cubic-bezier(.2,.8,.2,1), visibility .8s;
+      z-index: 1;
+    }
+    #cyis-app.ready {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    /* Returning users bypass the splash immediately on page reload. */
+    html.cyis-returning-user #cyis-app {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+    html.cyis-returning-user #splash {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* CYIS splash screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: clamp(12px, 2.5vw, 30px);
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(0,132,255,.27), transparent 42%),
+        radial-gradient(ellipse at 50% 100%, rgba(0,190,255,.13), transparent 48%),
+        linear-gradient(145deg, #062b59 0%, #031a3b 52%, #00132f 100%);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity .75s ease, visibility .75s ease;
+    }
+    #splash::after {
+      content: "";
+      position: absolute;
+      width: min(90vw, 900px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0 10%, rgba(0,190,255,.1) 14%, transparent 20% 42%, rgba(0,190,255,.12) 48%, transparent 54% 78%, rgba(0,190,255,.1) 84%, transparent 90%);
+      filter: blur(24px);
+      animation: background-turn 18s linear infinite;
+      pointer-events: none;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .splash-content {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 900px);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 16px;
+      text-align: center;
+      animation: content-arrive .9s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .logo-stage {
+      position: relative;
+      width: clamp(190px, 30vw, 360px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      animation: logo-float 3.2s ease-in-out infinite;
+    }
+    .logo-stage::before,
+    .logo-stage::after {
+      content: "";
+      position: absolute;
+      inset: -7%;
+      border: 2px solid rgba(45,213,255,.88);
+      border-radius: 50%;
+      box-shadow: 0 0 16px rgba(0,190,255,.75), inset 0 0 18px rgba(0,190,255,.22);
+      z-index: -1;
+      animation: ring-pulse 2.8s ease-out infinite;
+    }
+    .logo-stage::after { inset: -15%; animation-delay: 1.4s; opacity: .7; }
+    .logo-image {
+      display: block;
+      width: 82%;
+      height: 82%;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #fff;
+      padding: clamp(5px, 1vw, 10px);
+      box-shadow: 0 0 28px rgba(56,211,255,.72), 0 0 76px rgba(0,128,255,.55);
+      animation: logo-flash 2.1s ease-in-out infinite;
+    }
+
+    @keyframes content-arrive {
+      from { opacity: 0; transform: translateY(18px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes logo-float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.018); }
+    }
+    @keyframes logo-flash {
+      0%, 100% { filter: brightness(1); box-shadow: 0 0 28px rgba(56,211,255,.65), 0 0 76px rgba(0,128,255,.45); }
+      50% { filter: brightness(1.18); box-shadow: 0 0 42px rgba(160,244,255,.95), 0 0 105px rgba(0,160,255,.78); }
+    }
+    @keyframes ring-pulse {
+      0% { transform: scale(.88); opacity: .9; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    @keyframes background-turn { to { transform: rotate(360deg); } }
+
+    @media (max-width: 600px) {
+      .splash-content { min-height: 100dvh; gap: 0; padding: 16px 12px; }
+      .logo-stage { width: clamp(175px, 58vw, 245px); }
+    }
+    @media (max-height: 620px) and (min-width: 601px) {
+      .splash-content { min-height: 100vh; gap: 0; padding: 12px; }
+      .logo-stage { width: min(42vh, 230px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    noscript { position: fixed; z-index: 5; inset: auto 12px 12px; padding: 12px; border-radius: 8px; color: #fff; background: #102a43; }
+
+    /* PWA installation helper — additive; original CYIS portal styling is preserved. */
+    #cyis-install-guide{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(0,10,28,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    #cyis-install-guide.show{display:grid}
+    .cyis-install-card{width:min(100%,430px);max-height:92dvh;overflow:auto;padding:22px;border:1px solid rgba(95,205,255,.55);border-radius:24px;background:linear-gradient(155deg,#f8fcff,#e8f3ff);box-shadow:0 24px 80px rgba(0,0,0,.48);color:#09284d;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    .cyis-install-logo{width:82px;height:82px;object-fit:contain;border-radius:50%;background:#fff;box-shadow:0 5px 20px rgba(0,60,130,.16)}
+    .cyis-install-school{font-size:11px;font-weight:800;letter-spacing:.06em;color:#31577e;margin:8px 0 12px}
+    .cyis-install-card h2{font-size:22px;line-height:1.25;margin:8px 0;color:#062b5b}
+    .cyis-install-intro{font-size:13px;line-height:1.55;color:#536d89;margin:0 0 14px}
+    .cyis-install-steps{display:grid;gap:8px;text-align:left}
+    .cyis-install-step{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #d5e6f7;border-radius:13px;background:#fff}
+    .cyis-install-num{flex:0 0 29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#0756b5;color:white;font-weight:800}
+    .cyis-install-step strong{display:block;font-size:13px;color:#08366c}
+    .cyis-install-step small{display:block;font-size:11px;line-height:1.4;color:#637b94}
+    .cyis-install-primary,.cyis-install-secondary{width:100%;border:0;border-radius:12px;padding:13px 15px;margin-top:11px;font-size:14px;font-weight:800;cursor:pointer}
+    .cyis-install-primary{color:#fff;background:linear-gradient(100deg,#087de0,#064a9d);box-shadow:0 7px 18px rgba(0,79,170,.25)}
+    .cyis-install-secondary{color:#254d76;background:#e1ebf7;margin-top:8px}
+    .cyis-install-note{font-size:10px;line-height:1.45;color:#71849a;margin:10px 0 0}
+    #cyis-install-chip{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:12;display:none;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:10px 15px;background:#0756b5;color:#fff;font-weight:800;box-shadow:0 5px 20px rgba(0,0,0,.3);cursor:pointer}
+    #cyis-install-chip.show{display:block}
+    @media(display-mode:standalone){#cyis-install-chip{display:none!important}}
+    @media(max-height:650px){.cyis-install-card{padding:15px}.cyis-install-logo{width:60px;height:60px}.cyis-install-card h2{font-size:19px}.cyis-install-step{padding:7px}}
+
+  </style>
+</head>
+<body>
+  <main id="splash" aria-label="Chann Yun International School">
+    <section class="splash-content">
+      <div class="logo-stage">
+        <img
+          class="logo-image"
+          src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjR9cK7_BjbUQ4THtiR6iLjRdc3TN7o8kTPD7k91b70ixGvhTAdEYFVOnoN1TlSB2LZEX_PNoBOKDOyYtg94vVlATxh7jpWk6ngIY45Ym4S7RzwvnrEyWDDeGX5DkDqfIDCqmXcOEqjZ0x-9xaWyLZ3XOGWeb-I7mc7s93BDsynlqGNuEBRVY0zfg6akWg/s1111/CYIS%20Png.png"
+          alt="Official Chann Yun International School logo"
+          fetchpriority="high"
+        >
+      </div>
+    </section>
+  </main>
+
+  <iframe
+    id="cyis-app"
+    title="CYIS School Management System Login"
+    src="https://script.google.com/macros/s/AKfycbwutnsscCMQ0O3Pz3cqVfj0UuWAcmO_YxuoSUUTd19fdNyPplCE16IopE3iS3MczDJA/exec"
+    allow="clipboard-read; clipboard-write; fullscreen"
+    referrerpolicy="strict-origin-when-cross-origin"
+  ></iframe>
+
+  <noscript>Please enable JavaScript to use CYIS School Management System.</noscript>
+
+  <button id="cyis-install-chip" type="button">＋ Install CYIS</button>
+  <section id="cyis-install-guide" role="dialog" aria-modal="true" aria-labelledby="cyis-install-title">
+    <div class="cyis-install-card">
+      <img class="cyis-install-logo" src="./cyis-logo.png" alt="CYIS official school logo">
+      <div class="cyis-install-school">CHANN YUN INTERNATIONAL SCHOOL</div>
+      <h2 id="cyis-install-title">Add CYIS to Your Home Screen</h2>
+      <p class="cyis-install-intro" id="cyis-install-intro">Install CYIS Attendance for quick access from your phone.</p>
+      <div class="cyis-install-steps" id="cyis-ios-steps" hidden>
+        <div class="cyis-install-step"><span class="cyis-install-num">1</span><span><strong>Open this link in Safari</strong><small>Use Safari on your iPhone or iPad.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">2</span><span><strong>Tap the Share button</strong><small>Tap the Share icon in Safari's toolbar.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">3</span><span><strong>Choose “Add to Home Screen”</strong><small>Scroll the Share menu if necessary.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">4</span><span><strong>Tap “Add”</strong><small>Confirm the CYIS Attendance name.</small></span></div>
+      </div>
+      <div class="cyis-install-steps" id="cyis-android-steps" hidden>
+        <div class="cyis-install-step"><span class="cyis-install-num">1</span><span><strong>Open this link in Chrome</strong><small>Use Google Chrome on Android.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">2</span><span><strong>Tap Install App</strong><small>Or open the Chrome ⋮ menu.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">3</span><span><strong>Choose “Install app”</strong><small>If unavailable, choose “Add to Home screen”.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">4</span><span><strong>Confirm “Install”</strong><small>CYIS will appear in your apps.</small></span></div>
+      </div>
+      <div class="cyis-install-steps" id="cyis-desktop-steps" hidden>
+        <div class="cyis-install-step"><span class="cyis-install-num">1</span><span><strong>Use Chrome or Edge</strong><small>Open this portal in a supported browser.</small></span></div>
+        <div class="cyis-install-step"><span class="cyis-install-num">2</span><span><strong>Select Install</strong><small>Use the install icon or browser menu.</small></span></div>
+      </div>
+      <button class="cyis-install-primary" id="cyis-install-action" type="button">Show installation steps</button>
+      <button class="cyis-install-secondary" id="cyis-install-continue" type="button">Continue to CYIS</button>
+      <p class="cyis-install-note">Installation requires your confirmation. CYIS will never install without your action.</p>
+    </div>
+  </section>
+
+  <script>
+    (() => {
+      const frame = document.getElementById('cyis-app');
+      const splash = document.getElementById('splash');
+      let hasRevealed = false;
+      const returningUser = document.documentElement.classList.contains('cyis-returning-user');
+
+      // First visit: show the original logo animation once.
+      // After the dashboard has loaded successfully, remember this browser.
+      // Future reloads reveal the Apps Script dashboard immediately.
+      frame.addEventListener('load', () => {
+        if (hasRevealed) return;
+        hasRevealed = true;
+        try { localStorage.setItem('cyis_portal_dashboard_seen_v1', '1'); } catch (_) {}
+
+        if (returningUser) {
+          frame.classList.add('ready');
+          if (splash) splash.remove();
+          return;
+        }
+
+        window.setTimeout(() => {
+          frame.classList.add('ready');
+          if (splash) {
+            splash.classList.add('hide');
+            window.setTimeout(() => splash.remove(), 850);
+          }
+        }, 900);
+      });
+
+      // Add PWA installation guidance while keeping the original portal splash and iframe UI.
+      const pwaKey = 'cyis_pwa_install_dismissed_v1';
+      const guide = document.getElementById('cyis-install-guide');
+      const chip = document.getElementById('cyis-install-chip');
+      const installAction = document.getElementById('cyis-install-action');
+      const continueBtn = document.getElementById('cyis-install-continue');
+      let deferredInstallPrompt = null;
+      let guideTriggered = false;
+      const ua = navigator.userAgent || '';
+      const ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const android = /Android/i.test(ua);
+      const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const iosSafari = ios && /Safari/i.test(ua) && !/CriOS/i.test(ua);
+      const iosSteps = document.getElementById('cyis-ios-steps');
+      const androidSteps = document.getElementById('cyis-android-steps');
+      const desktopSteps = document.getElementById('cyis-desktop-steps');
+
+      if (ios) {
+        iosSteps.hidden = false;
+        document.getElementById('cyis-install-title').textContent = 'Add CYIS to Home Screen';
+        document.getElementById('cyis-install-intro').textContent = iosSafari
+          ? 'Follow these steps to add CYIS Attendance to your iPhone.'
+          : 'For iPhone installation, open this same link in Safari first.';
+        installAction.textContent = 'View iPhone installation steps';
+      } else if (android) {
+        androidSteps.hidden = false;
+        document.getElementById('cyis-install-title').textContent = 'Install CYIS App';
+        document.getElementById('cyis-install-intro').textContent = 'Add CYIS Attendance to your Android device.';
+        installAction.textContent = 'Install CYIS';
+      } else {
+        desktopSteps.hidden = false;
+        document.getElementById('cyis-install-title').textContent = 'Install CYIS';
+        document.getElementById('cyis-install-intro').textContent = 'Install CYIS for quick access from your computer.';
+        installAction.textContent = 'Install CYIS';
+      }
+
+      function dismissGuide() {
+        guide.classList.remove('show');
+        try { localStorage.setItem(pwaKey, '1'); } catch (_) {}
+        if (!standalone) chip.classList.add('show');
+      }
+      continueBtn.addEventListener('click', dismissGuide);
+      chip.addEventListener('click', () => guide.classList.add('show'));
+      guide.addEventListener('click', event => { if (event.target === guide) dismissGuide(); });
+
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (android) installAction.textContent = 'Install CYIS now';
+      });
+      window.addEventListener('appinstalled', () => {
+        guide.classList.remove('show');
+        chip.classList.remove('show');
+      });
+      installAction.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try { await deferredInstallPrompt.userChoice; } catch (_) {}
+          deferredInstallPrompt = null;
+          dismissGuide();
+        } else if (ios) {
+          iosSteps.scrollIntoView({behavior:'smooth', block:'center'});
+          document.getElementById('cyis-install-intro').textContent =
+            'Safari → Share → Add to Home Screen → Add. iPhone requires you to confirm Add.';
+        } else if (android) {
+          androidSteps.scrollIntoView({behavior:'smooth', block:'center'});
+          document.getElementById('cyis-install-intro').textContent =
+            'If no prompt appears, open Chrome ⋮ → Install app or Add to Home screen.';
+        } else {
+          desktopSteps.scrollIntoView({behavior:'smooth', block:'center'});
+        }
+      });
+
+      function maybeShowPwaGuide() {
+        if (guideTriggered || standalone) return;
+        guideTriggered = true;
+
+        // Do not interrupt users when they open the URL.
+        // Show only a small install launcher on phones; open the guide after a tap.
+        if ((ios || android) && !standalone) chip.classList.add('show');
+      }
+      frame.addEventListener('load', maybeShowPwaGuide);
+      window.setTimeout(maybeShowPwaGuide, 12000);
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=11', {scope: './', updateViaCache: 'none'}).catch(err => console.warn('CYIS PWA service worker:', err)));
+      }
+    })();
+  </script>
+</body>
+</html>
