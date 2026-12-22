@@ -9,12 +9,12 @@
   <meta name="apple-mobile-web-app-title" content="CYIS">
   <meta name="application-name" content="CYIS">
   <meta name="description" content="Chann Yun International School — School Management System">
-  <link rel="manifest" href="./manifest.json?v=14">
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=14">
-  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=14">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=14">
-  <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png?v=14">
-  <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png?v=14">
+  <link rel="manifest" href="./manifest.json?v=15">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=15">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png?v=15">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=15">
+  <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png?v=15">
+  <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png?v=15">
   <title>CYIS | School Management System</title>
   <style>
     :root { color-scheme:dark; background:#063777; }
@@ -23,7 +23,8 @@
       position:fixed;
       inset:0;
       width:100%;
-      height:100%;
+      height:100vh;
+      height:100dvh;
       min-width:0;
       min-height:0;
       margin:0;
@@ -34,11 +35,12 @@
       -webkit-text-size-adjust:100%;
     }
     #cyis-app {
-      position:absolute;
+      position:fixed;
       inset:0;
       display:block;
-      width:100%;
-      height:100%;
+      width:100vw;
+      height:100vh;
+      height:100dvh;
       min-width:0;
       min-height:0;
       margin:0;
@@ -48,8 +50,7 @@
     }
     /* iOS Safari and installed PWA use the real available viewport. */
     @supports (height:100dvh) {
-      html, body { height:100dvh; }
-      #cyis-app { height:100dvh; }
+      html, body, #cyis-app { height:100dvh; }
     }
     @media (display-mode:standalone) {
       html, body, #cyis-app { width:100%; height:100%; }
@@ -104,7 +105,7 @@
       window.setTimeout(() => loading.classList.add('done'), 20000);
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js?v=14', { scope:'./', updateViaCache:'none' })
+          navigator.serviceWorker.register('./sw.js?v=15', { scope:'./', updateViaCache:'none' })
             .catch(error => console.warn('CYIS service worker registration failed:', error));
         });
       }
