@@ -36,33 +36,64 @@
       --white: #f5fbff;
     }
     * { box-sizing: border-box; }
-    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--navy); }
+    html, body {
+      width:100%; min-width:100%; height:100%; min-height:100%;
+      margin:0; padding:0; overflow:hidden;
+      background:linear-gradient(180deg,#063777 0%,#0759ad 52%,#031a3b 100%);
+      overscroll-behavior:none;
+    }
+    @supports (height: 100dvh) {
+      html, body { height:100dvh; min-height:100dvh; }
+    }
+    body { position:fixed; inset:0; }
 
     /* Existing Apps Script application remains the actual login/backend. */
     #cyis-app {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      background: #fff;
-      opacity: 0;
-      visibility: hidden;
-      transform: scale(.975);
-      transition: opacity .8s ease, transform .85s cubic-bezier(.2,.8,.2,1), visibility .8s;
-      z-index: 1;
+      position:fixed;
+      top:0; left:0; right:0; bottom:0;
+      display:block;
+      width:100vw;
+      height:100vh;
+      min-height:100vh;
+      border:0;
+      margin:0;
+      padding:0;
+      background:#063777;
+      opacity:0;
+      visibility:hidden;
+      transform:none;
+      transition:opacity .35s ease, visibility .35s;
+      z-index:1;
+    }
+    @supports (height: 100dvh) {
+      #cyis-app { height:100dvh; min-height:100dvh; }
+    }
+    @supports (height: 100svh) {
+      #cyis-app { min-height:100svh; }
+    }
+    @media (max-width:767px) {
+      html, body { background:#063777; }
+      #cyis-app {
+        width:100vw !important;
+        height:100dvh !important;
+        min-height:100dvh !important;
+        top:0 !important;
+        bottom:0 !important;
+        transform:none !important;
+      }
+    }
     }
     #cyis-app.ready {
       opacity: 1;
       visibility: visible;
-      transform: scale(1);
+      transform:none;
     }
 
     /* Returning users bypass the splash immediately on page reload. */
     html.cyis-returning-user #cyis-app {
       opacity: 1;
       visibility: visible;
-      transform: scale(1);
+      transform:none;
     }
     html.cyis-returning-user #splash {
       display: none !important;
@@ -370,7 +401,7 @@
       frame.addEventListener('load', maybeShowPwaGuide);
       window.setTimeout(maybeShowPwaGuide, 12000);
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=12', {scope: './', updateViaCache: 'none'}).catch(err => console.warn('CYIS PWA service worker:', err)));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=13', {scope: './', updateViaCache: 'none'}).catch(err => console.warn('CYIS PWA service worker:', err)));
       }
     })();
   </script>

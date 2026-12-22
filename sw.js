@@ -1,7 +1,7 @@
-/* CYIS GitHub Pages Service Worker — v12
+/* CYIS GitHub Pages Service Worker — v13
    Network-first for the portal document so GitHub updates are not hidden by stale cache.
    Cache-first for static PNG/PWA assets for fast repeat visits. */
-const CACHE_NAME = 'cyis-github-pages-v12';
+const CACHE_NAME = 'cyis-github-pages-v13';
 const BASE_URL = new URL('./', self.registration.scope);
 const SHELL_FILES = [
   './', './index.html', './manifest.json', './favicon.png',
