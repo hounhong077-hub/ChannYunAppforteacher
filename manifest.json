@@ -3,7 +3,7 @@
   "name": "CYIS Attendance",
   "short_name": "CYIS",
   "description": "Chann Yun International School - School Management System",
-  "start_url": "./?homescreen=1",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
