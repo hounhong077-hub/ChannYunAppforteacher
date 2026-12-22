@@ -13,7 +13,7 @@ Included:
 - Desktop users do not see the install button or installation popup.
 
 Apps Script dashboard URL retained:
-https://script.google.com/macros/s/AKfycbwutnsscCMQ0O3Pz3cqVfj0UuWAcmO_YxuoSUUTd19fdNyPplCE16IopE3iS3MczDJA/exec
+https://script.google.com/macros/s/AKfycbx0MtdOgkwduFvvg2IvjfEQDIdpgOk3ahmxEEt9A6pBmDezf5rsYB0BP5MlKJtsFBJV/exec
 
 Create a NEW GitHub repository:
 1. GitHub → New repository.
@@ -47,3 +47,15 @@ Android:
 
 Icon note:
 The provided PNG files preserve transparency as requested. Browsers and mobile operating systems may apply their own app-icon masks or background treatment.
+
+
+UPDATE — 22 December 2026
+-------------------------
+This package points to the latest Apps Script deployment supplied by the school.
+The service worker cache has been upgraded to v12 and uses network-first loading for
+the GitHub Pages document so new portal changes are not hidden by an old cached index.
+
+After uploading these files, commit the changes and wait for GitHub Pages to publish.
+On iPhone, close the old CYIS Home Screen app/browser tab completely, then reopen the
+GitHub Pages URL. If the old screen persists, remove the old Home Screen shortcut and
+add the site again from Safari after opening the updated URL.

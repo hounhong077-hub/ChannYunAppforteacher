@@ -6,11 +6,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="CYIS Attendance">
   <meta name="application-name" content="CYIS Attendance">
-  <link rel="manifest" href="./manifest.json?v=11">
-  <link rel="icon" type="image/png" sizes="48x48" href="./favicon.png?v=11">
-  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=11">
-  <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png?v=11">
-  <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png?v=11">
+  <link rel="manifest" href="./manifest.json?v=12">
+  <link rel="icon" type="image/png" sizes="48x48" href="./favicon.png?v=12">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=12">
+  <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon-167.png?v=12">
+  <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon-152.png?v=12">
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -370,7 +370,7 @@
       frame.addEventListener('load', maybeShowPwaGuide);
       window.setTimeout(maybeShowPwaGuide, 12000);
       if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=11', {scope: './', updateViaCache: 'none'}).catch(err => console.warn('CYIS PWA service worker:', err)));
+        window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=12', {scope: './', updateViaCache: 'none'}).catch(err => console.warn('CYIS PWA service worker:', err)));
       }
     })();
   </script>
